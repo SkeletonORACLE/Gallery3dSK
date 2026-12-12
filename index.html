@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+
+
+  <meta charset="UTF-8">
+  <title>Skeleton</title>
+  <link rel="icon" href="https://raw.githubusercontent.com/IMAGESARCH/Galeria3D/refs/heads/main/Galeria3D.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.cdnfonts.com/css/product-sans" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: 15 18 25;
+      --ink: 235 238 245;
+      --glass-alpha: .14;
+      --blur: 16px;
+      --ring: 255 255 255;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font: 500 16px/1.4 'Product Sans', sans-serif;
+      color: rgb(var(--ink));
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: radial-gradient(1200px 700px at 15% 10%, rgba(99,102,241,.22), transparent 60%),
+                  radial-gradient(900px 600px at 85% 0%, rgba(34,197,94,.20), transparent 60%),
+                  radial-gradient(1000px 700px at 50% 100%, rgba(56,189,248,.20), transparent 55%),
+                  linear-gradient(180deg, rgb(7 9 14), rgb(12 14 22));
+      background-attachment: fixed;
+      padding-top: clamp(172px, 10vh, 120px);
+    }
+    
+  /* ===============================
+   FONDO DIFUSO MULTICOLOR (CENTRADO)
+   =============================== */
+
+#luma-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -999;
+  pointer-events: none;
+  overflow: hidden;
+  background: #000;
+}
+
+.luma-blob {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  max-width: 800px;
+  max-height: 800px;
+  border-radius: 50%;
+  opacity: 0.75;
+  mix-blend-mode: screen;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  filter: blur(100px);
+
+  /* Animación combinada: movimiento + rotación */
+  animation: blobAnimation 40s ease-in-out infinite alternate,
+             colorChange 20s ease-in-out infinite alternate;
+}
+
+/* Diferentes duraciones para cada blob */
+.luma-blob.b1 { background: #7f0000; animation-duration: 38s, 18s; }
+.luma-blob.b2 { background: #007f00; animation-duration: 42s, 22s; }
+.luma-blob.b3 { background: #00007f; animation-duration: 36s, 20s; }
+
+/* Animación combinada: movimiento + giro */
+@keyframes blobAnimation {
+  0%   { transform: translate(-50%, -50%) translateX(-15%) translateY(-10%) scale(0.5) rotate(0deg); }
+  25%  { transform: translate(-50%, -50%) translateX(10%) translateY(15%) scale(0.8) rotate(90deg); }
+  50%  { transform: translate(-50%, -50%) translateX(5%) translateY(-10%) scale(0.3) rotate(180deg); }
+  75%  { transform: translate(-50%, -50%) translateX(-10%) translateY(10%) scale(0.4) rotate(270deg); }
+  100% { transform: translate(-50%, -50%) translateX(-15%) translateY(-5%) scale(0.6) rotate(360deg); }
+}
+
+/* Cambio suave de color */
+@keyframes colorChange {
+  0%   { filter: blur(100px) hue-rotate(0deg); }
+  50%  { filter: blur(100px) hue-rotate(180deg); }
+  100% { filter: blur(100px) hue-rotate(360deg); }
+}
+
+    /* TRANSICIONES CABECERA Y FOOTER */
+    header {
+      opacity: 0;
+      transform: translateY(-40px);
+      animation: slideDown 0.6s forwards ease-out;
+    }
+
+    footer {
+      opacity: 0;
+      transform: translateY(40px);
+      animation: slideUp 0.6s forwards ease-out;
+    }
+
+    @keyframes slideDown {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* CABECERA TRANSLÚCIDA */
+    .glass-header {
+      --mx: 50%;
+      --my: 50%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: clamp(72px, 15vh, 120px); /* Altura responsive */
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 8px clamp(16px, 5vw, 48px);
+      z-index: 50;
+      background: color-mix(in oklab, rgba(var(--bg)/var(--glass-alpha)), transparent);
+      backdrop-filter: saturate(160%) blur(var(--blur));
+      -webkit-backdrop-filter: saturate(160%) blur(var(--blur));
+      border-bottom: 1px solid color-mix(in oklab, rgba(var(--ink)/.08), transparent);
+      box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 10px 30px rgba(0,0,0,.06);
+      overflow: clip;
+      isolation: isolate;
+    }
+
+    .glass-header::before,
+    footer::before {
+      content: "";
+      position: absolute;
+      inset: -40% -10%;
+      pointer-events: none;
+      background: radial-gradient(200px 200px at var(--mx) var(--my), rgba(var(--ring)/.55), transparent 60%);
+      filter: blur(18px) saturate(130%);
+      opacity: 0;
+      transition: opacity .25s ease;
+      mix-blend-mode: screen;
+    }
+
+    .glass-header.is-hot::before,
+    footer.is-hot::before {
+      opacity: 1;
+    }
+
+    .brand {
+      font-weight: 700;
+      opacity: .9;
+    }
+
+    .title {
+      grid-column: 1 / -1;
+      margin-top: -20px;
+      text-align: center;
+      margin-top: -20px;
+      font-weight: 800;
+      line-height: 0;
+      letter-spacing: -0.02em;
+      font-size: clamp(28px, 6.4vw, 64px);
+      text-shadow: 0 1px 8px rgba(255,255,255,.06);
+      align-self: start; /* título más arriba */
+    }
+
+    @media (min-width: 860px) {
+      .title {
+        grid-column: 2;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .title {
+        font-size: clamp(24px, 8vw, 48px);
+      }
+      .header-buttons {
+        gap: 8px;
+      }
+      .header-buttons button {
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+    }
+
+    /* BOTONES CABECERA */
+    .header-buttons button {
+      padding: 0.5em 1em;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      font-family: 'Product Sans', sans-serif;
+      transition: transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .header-buttons button:hover {
+      transform: scale(1.05);
+    }
+
+    /* GALERÍA DE IFRAMES */
+    main {
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+    }
+
+    .iframe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      width: 100%;
+      max-width: 1200px;
+      margin: 10 auto;
+    }
+
+    @media (max-width: 768px) {
+      .iframe-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .iframe-grid iframe {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      background: #000;
+      opacity: 0;
+      transform: scale(0.8);
+      animation: popUp 0.5s forwards ease-out;
+    }
+
+    @keyframes popUp {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* FOOTER GLASS */
+    footer {
+      position: relative;
+      text-align: center;
+      padding: 24px 16px;
+      color: rgba(235,238,245,0.6);
+      font-size: 14px;
+      background: color-mix(in oklab, rgba(var(--bg)/var(--glass-alpha)), transparent);
+      backdrop-filter: saturate(160%) blur(var(--blur));
+      -webkit-backdrop-filter: saturate(160%) blur(var(--blur));
+      border-top: 1px solid color-mix(in oklab, rgba(var(--ink)/.08), transparent);
+      box-shadow: 0 -1px 0 rgba(255,255,255,.06) inset, 0 -10px 30px rgba(0,0,0,.06);
+      isolation: isolate;
+      overflow: clip;
+    }
+    
+.sidebar {
+    position: fixed;
+    top: 0;
+    right: -280px;      /* o left si sale por la izquierda */
+    width: 280px;
+    height: 100vh;
+    z-index: 8888;
+
+    background: color-mix(in oklab, rgba(var(--bg)/var(--glass-alpha)), transparent);
+    backdrop-filter: saturate(160%) blur(var(--blur));
+    -webkit-backdrop-filter: saturate(160%) blur(var(--blur));
+
+    border-left: 1px solid color-mix(in oklab, rgba(var(--ink)/.08), transparent);
+    box-shadow:
+        0 0 30px rgba(0,0,0,.25),
+        inset 1px 0 rgba(255,255,255,.06);
+
+    transition: right .3s ease;
+}
+
+main {
+    transition: transform .3s ease;
+}
+
+body.menu-open .sidebar {
+    right: 0;
+}
+
+
+
+.menu-button {
+    grid-column: 3;
+    justify-self: end;
+    align-self: center;
+    position: absolute;
+    top: 5%;
+    right: 20px;
+    transform: translateY(-50%);
+    z-index: 9999;
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px;
+
+    background: rgba(255,255,255,.08);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.08) inset,
+        0 8px 20px rgba(0,0,0,.25);
+
+    transition: .2s ease;
+}
+
+.sidebar {
+    --mx: 50%;
+    --my: 50%;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.sidebar::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    pointer-events: none;
+    background: radial-gradient(
+        200px 200px at var(--mx) var(--my),
+        rgba(255,255,255,.55),
+        transparent 60%
+    );
+    filter: blur(18px) saturate(130%);
+    opacity: 0;
+    transition: opacity .25s ease;
+    mix-blend-mode: screen;
+}
+
+.sidebar.is-hot::before {
+    opacity: 1;
+}
+
+#menuIcon{
+    width:28px;
+    height:28px;
+    pointer-events:none;
+}
+
+/* ==========================================
+   INDICADORES DE NOVEDAD
+   ========================================== */
+
+.palabra-marcada {
+    position: relative !important;
+    display: inline-block !important;
+}
+
+/* Punto universal */
+.punto-novedad {
+    position: absolute !important;
+
+    width: 8px !important;
+    height: 8px !important;
+
+    min-width: 8px !important;
+    min-height: 8px !important;
+    max-width: 8px !important;
+    max-height: 8px !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border: 0 !important;
+    border-radius: 50% !important;
+
+    box-sizing: border-box !important;
+
+    display: block !important;
+
+    line-height: 0 !important;
+
+    pointer-events: none !important;
+
+    z-index: 999999 !important;
+}
+
+
+/* ==========================================
+   PUNTO PARA IFRAMES
+   ========================================== */
+
+.iframe-novedad {
+    position: relative !important;
+}
+
+
+/* ==========================================
+   PUNTO PARA BOTÓN DEL MENÚ
+   ========================================== */
+
+.menu-button {
+    
+}
+
+.menu-button .punto-novedad {
+    top: -4px !important;
+    right: -4px !important;
+}
+
+
+/* ==========================================
+   PUNTOS PARA BOTONES DEL SIDEBAR
+   ========================================== */
+
+.sidebar .header-buttons button {
+    position: relative !important;
+}
+
+.sidebar .header-buttons button .punto-novedad {
+    top: -4px !important;
+    right: -4px !important;
+}
+
+.punto-novedad {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+
+  animation: puntoNovedad 1.5s ease-in-out infinite;
+
+  box-shadow:
+    nome;
+}
+
+@keyframes puntoNovedad {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.35);
+    opacity: .65;
+  }
+}
+
+glass-button{
+  touch-action: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+button:disabled {
+    background: #808080;
+}
+    
+button:disabled img {
+    filter: grayscale(100%);
+}
+
+/* AD */
+
+.mini-browser {
+    width: 300px;
+    height: 250px;
+    border: 1px solid #ccc;
+    overflow: hidden;
+}
+
+.mini-browser iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
+
+.ad-container {
+    width: 100%;
+    display: block;
+    text-align: center;
+}
+
+.ad-container > summary {
+    all: revert;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    text-align: center;
+    color: gray;
+    cursor: pointer;
+    list-style: none;
+}
+
+.ad-container > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ad-container > summary::before {
+    content: "▶";
+    display: inline-block;
+    margin-right: 8px;
+    color: gray;
+}
+
+.ad-container[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+.ad-container[open] > summary::after {
+    content: "Ocultar publicidad";
+    color: gray;
+}
+
+.ad-container:not([open]) > summary::after {
+    content: "Mostrar publicidad";
+    color: gray;
+}
+
+.contenido-script {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+/* ad */
+  </style>
+  
+  
+<style>.ts-sk-root { --ts-sk-color: #555555; background: #333333; }
+.ts-sk-root, .ts-sk-root * { box-sizing: border-box; }
+.ts-sk-root *::before, .ts-sk-root *::after { visibility: hidden !important; }
+.ts-sk-text { color: transparent !important; background-color: var(--ts-sk-color) !important; background-repeat: no-repeat !important; box-decoration-break: clone; -webkit-box-decoration-break: clone; user-select: none; }
+.ts-sk-lines { display: inline; }
+.ts-sk-line { display: inline-block; max-width: 100%; vertical-align: -0.12em; background-color: var(--ts-sk-color) !important; background-repeat: no-repeat !important; user-select: none; }
+.ts-sk-surface { color: transparent !important; background-color: var(--ts-sk-color) !important; background-repeat: no-repeat !important; border-color: transparent !important; box-shadow: none !important; pointer-events: none !important; user-select: none; }
+.ts-sk-text, .ts-sk-line { border-radius: 4px; }
+.ts-sk-text, .ts-sk-line, .ts-sk-surface { animation: ts-sk-pulse 1.25s ease-in-out infinite; }
+@keyframes ts-sk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .48; } }</style></head><body class="ts-sk-root">
+
+  
+<div id="luma-bg">
+  <div class="luma-blob b1 ts-sk-surface" aria-hidden="true" tabindex="-1" style="color:transparent!important;background-color:#555555!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;"></div>
+  <div class="luma-blob b2 ts-sk-surface" aria-hidden="true" tabindex="-1" style="color:transparent!important;background-color:#555555!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;"></div>
+  <div class="luma-blob b3 ts-sk-surface" aria-hidden="true" tabindex="-1" style="color:transparent!important;background-color:#555555!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;"></div>
+</div>
+    
+  
+  <header class="glass-header" id="cabecera">
+    <div class="brand"><span class="ts-sk-lines" aria-hidden="true" data-nosnippet=""><span class="ts-sk-line" style="width:101px;height:13px;"></span></span></div>
+
+    
+
+
+    <div class="spacer"></div>
+    <nav class="nav"></nav>
+    <div class="title"><span class="ts-sk-lines" aria-hidden="true" data-nosnippet=""><span class="ts-sk-line" style="width:335px;height:53px;"></span></span></div>
+  </header>
+
+     <button class="menu-button ts-sk-surface" aria-hidden="true" tabindex="-1" style="color:transparent!important;background-color:#555555!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;min-height:42px;min-width:42px;"></button>
+
+<nav id="sidebar" class="sidebar">
+    
+    
+    <div class="header-buttons" style="gap: 12px; grid-column: 3; justify-self: end; padding-top: 25px;">
+      <button disabled="" style="background-color:#0000007a; color:#f00;color:transparent!important;background-color:#555555!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;min-height:76px;min-width:84px;" class="ts-sk-surface" aria-hidden="true" tabindex="-1"></button>
+      <button style="background-color:#0000007a; color:#fff;color:transparent!important;background-color:#555555!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;min-height:76px;min-width:84px;" class="ts-sk-surface" aria-hidden="true" tabindex="-1"></button>
+      <button style="background-color:#0000007a; color:#fff;color:transparent!important;background-color:#555555!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;min-height:76px;min-width:84px;" class="ts-sk-surface" aria-hidden="true" tabindex="-1"></button>
+    </div>
+    
+    </nav>
+
+  <main>
+    <div class="iframe-grid">
+        
+<iframe loading="lazy" class="ts-sk-surface" aria-hidden="true" tabindex="-1" style="color:transparent!important;background-color:#555555!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;aspect-ratio:384.00/384.00;"></iframe>
+<iframe loading="lazy" class="ts-sk-surface" aria-hidden="true" tabindex="-1" style="color:transparent!important;background-color:#555555!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;aspect-ratio:384.01/384.01;"></iframe>
+<iframe loading="lazy" class="ts-sk-surface" aria-hidden="true" tabindex="-1" style="color:transparent!important;background-color:#555555!important;border-color:transparent!important;box-shadow:none!important;background-image:none!important;aspect-ratio:384.01/384.01;"></iframe>
+    </div>
+  </main>
+
+  
+  <footer id="footer"><span class="ts-sk-lines" aria-hidden="true" data-nosnippet=""><span class="ts-sk-line" style="width:474px;height:12px;"></span></span></footer>
+
+  
+  
+  
+  
+
+
+  
+
+
+  
+
+
+</body></html>
